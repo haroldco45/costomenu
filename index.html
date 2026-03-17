@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos Gastronómicos Pro</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #e74c3c; padding-bottom: 10px; }
+        .section { margin-bottom: 25px; padding: 15px; border: 1px solid #eee; border-radius: 8px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
+        input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        button { width: 100%; padding: 15px; background-color: #e74c3c; color: white; border: none; border-radius: 4px; font-size: 1.1em; cursor: pointer; transition: 0.3s; }
+        button:hover { background-color: #c0392b; }
+        #resultado { margin-top: 25px; padding: 20px; border-radius: 8px; display: none; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .danger { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info-box { font-size: 0.85em; color: #666; margin-top: -10px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora de Rentabilidad</h1>
+
+    <div class="section">
+        <h3>1. Costo de Materia Prima (Receta Estándar)</h3>
+        <label>Costo total de ingredientes (Suma de insumos):</label>
+        <input type="number" id="costoIngredientes" placeholder="Ej: 5.50" step="0.01">
+        
+        <label>% de Desperdicio / Merma (Normalmente 5% - 10%):</label>
+        <input type="number" id="porcentajeMerma" value="5" step="0.1">
+    </div>
+
+    <div class="section">
+        <h3>2. Costos Indirectos y Mano de Obra</h3>
+        <div class="grid">
+            <div>
+                <label>% Mano de Obra (Sueldos):</label>
+                <input type="number" id="porcentajeLabor" value="20" title="Porcentaje del precio final destinado a personal">
+            </div>
+            <div>
+                <label>% Gastos Fijos (Renta, Luz):</label>
+                <input type="number" id="porcentajeFijos" value="15">
+            </div>
+        </div>
+        <p class="info-box">* Estos valores se calculan sobre el precio de venta sugerido.</p>
+    </div>
+
+    <div class="section">
+        <h3>3. Estrategia de Precios</h3>
+        <label>Precio de Venta al Público (PVP):</label>
+        <input type="number" id="precioVenta" placeholder="Ej: 25.00" step="0.01">
+        
+        <label>Impuestos / IVA (%):</label>
+        <input type="number" id="impuestos" value="0" step="0.1">
+    </div>
+
+    <button onclick="calcularRentabilidad()">VERIFICAR RENTABILIDAD</button>
+
+    <div id="resultado"></div>
+</div>
+
+<script>
+    function calcularRentabilidad() {
+        // Captura de datos
+        const costoIng = parseFloat(document.getElementById('costoIngredientes').value);
+        const merma = parseFloat(document.getElementById('porcentajeMerma').value) / 100;
+        const labor = parseFloat(document.getElementById('porcentajeLabor').value) / 100;
+        const fijos = parseFloat(document.getElementById('porcentajeFijos').value) / 100;
+        const pvp = parseFloat(document.getElementById('precioVenta').value);
+        const tax = parseFloat(document.getElementById('impuestos').value) / 100;
+
+        if (!costoIng || !pvp) {
+            alert("Por favor, ingresa el costo de ingredientes y el precio de venta.");
+            return;
+        }
+
+        // --- CÁLCULOS TÉCNICOS ---
+        
+        // 1. Costo de Alimento Real (Ingredientes + Merma)
+        const costoAlimentoReal = costoIng * (1 + merma);
+        
+        // 2. Ingreso Neto (PVP sin impuestos)
+        const ingresoNeto = pvp / (1 + tax);
+        
+        // 3. Costos Operativos (Mano de obra y fijos sobre el ingreso neto)
+        const costoLabor = ingresoNeto * labor;
+        const costoFijos = ingresoNeto * fijos;
+        
+        // 4. Costo Total de Producción
+        const costoTotal = costoAlimentoReal + costoLabor + costoFijos;
+        
+        // 5. Utilidad Neta
+        const utilidad = ingresoNeto - costoTotal;
+        const margenPorcentaje = (utilidad / ingresoNeto) * 100;
+        const foodCostPercent = (costoAlimentoReal / ingresoNeto) * 100;
+
+        // Mostrar Resultados
+        const resDiv = document.getElementById('resultado');
+        resDiv.style.display = "block";
+        
+        let clase = utilidad > 0 ? 'success' : 'danger';
+        let mensaje = utilidad > 0 ? "¡ESTÁS GANANDO DINERO!" : "¡ESTÁS PERDIENDO DINERO!";
+
+        resDiv.className = clase;
+        resDiv.innerHTML = `
+            <h2>${mensaje}</h2>
+            <hr>
+            <p><strong>Ingreso Neto (sin impuestos):</strong> $${ingresoNeto.toFixed(2)}</p>
+            <p><strong>Costo de Alimentos (Food Cost %):</strong> ${foodCostPercent.toFixed(2)}% ${foodCostPercent > 35 ? '⚠️ (Muy alto)' : '✅'}</p>
+            <p><strong>Costo Total Operativo:</strong> $${costoTotal.toFixed(2)}</p>
+            <hr>
+            <h3>Utilidad Neta por Plato: $${utilidad.toFixed(2)}</h3>
+            <p><strong>Margen de Ganancia Real:</strong> ${margenPorcentaje.toFixed(2)}%</p>
+            <small>* Un margen saludable en restaurantes oscila entre el 10% y el 20% tras pagar TODO.</small>
+        `;
+    }
+</script>
+
+</body>
+</html>
