@@ -3,119 +3,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Costos Gastronómicos Pro</title>
+    <title>Auditoría de Costos de Plato - Full Detalle</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #e74c3c; padding-bottom: 10px; }
-        .section { margin-bottom: 25px; padding: 15px; border: 1px solid #eee; border-radius: 8px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
-        input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        button { width: 100%; padding: 15px; background-color: #e74c3c; color: white; border: none; border-radius: 4px; font-size: 1.1em; cursor: pointer; transition: 0.3s; }
-        button:hover { background-color: #c0392b; }
-        #resultado { margin-top: 25px; padding: 20px; border-radius: 8px; display: none; }
-        .success { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
-        .danger { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
-        .info-box { font-size: 0.85em; color: #666; margin-top: -10px; margin-bottom: 15px; }
+        :root { --primary: #27ae60; --secondary: #2c3e50; --danger: #e74c3c; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1, h2 { color: var(--secondary); text-align: center; }
+        .grid-main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { border: 1px solid #ddd; padding: 15px; border-radius: 10px; background: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85em; }
+        th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn { cursor: pointer; border: none; border-radius: 4px; padding: 10px; font-weight: bold; transition: 0.2s; width: 100%; }
+        .btn-add { background: var(--primary); color: white; margin-top: 10px; }
+        .btn-calc { background: var(--secondary); color: white; font-size: 1.1em; margin-top: 20px; }
+        .btn-edit { background: #f39c12; color: white; padding: 4px 8px; font-size: 0.7em; }
+        .btn-del { background: var(--danger); color: white; padding: 4px 8px; font-size: 0.7em; }
+        #resumen-final { margin-top: 30px; padding: 20px; border-radius: 10px; display: none; }
+        .alerta-roja { border-left: 10px solid var(--danger); background: #fdf2f2; }
+        .alerta-verde { border-left: 10px solid var(--primary); background: #f2fdf5; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Calculadora de Rentabilidad</h1>
-
-    <div class="section">
-        <h3>1. Costo de Materia Prima (Receta Estándar)</h3>
-        <label>Costo total de ingredientes (Suma de insumos):</label>
-        <input type="number" id="costoIngredientes" placeholder="Ej: 5.50" step="0.01">
-        
-        <label>% de Desperdicio / Merma (Normalmente 5% - 10%):</label>
-        <input type="number" id="porcentajeMerma" value="5" step="0.1">
-    </div>
-
-    <div class="section">
-        <h3>2. Costos Indirectos y Mano de Obra</h3>
-        <div class="grid">
-            <div>
-                <label>% Mano de Obra (Sueldos):</label>
-                <input type="number" id="porcentajeLabor" value="20" title="Porcentaje del precio final destinado a personal">
+    <h1>Calculadora de Costo Real (Escandallo)</h1>
+    
+    <div class="grid-main">
+        <div class="card">
+            <h3>1. Insumos del Plato</h3>
+            <input type="text" id="ing-nombre" placeholder="Nombre (ej. Arroz)">
+            <div style="display: flex; gap: 5px;">
+                <input type="number" id="ing-costo-total" placeholder="Costo empaque $">
+                <input type="number" id="ing-cantidad-total" placeholder="Cant. empaque (gr/ml)">
             </div>
-            <div>
-                <label>% Gastos Fijos (Renta, Luz):</label>
-                <input type="number" id="porcentajeFijos" value="15">
-            </div>
+            <input type="number" id="ing-uso" placeholder="Cantidad que usa el plato (gr/ml)">
+            <button class="btn btn-add" onclick="agregarIngrediente()">+ Agregar Ingrediente</button>
+            
+            <table id="tabla-ingredientes">
+                <thead><tr><th>Nombre</th><th>Costo Uso</th><th>Acción</th></tr></thead>
+                <tbody></tbody>
+            </table>
         </div>
-        <p class="info-box">* Estos valores se calculan sobre el precio de venta sugerido.</p>
+
+        <div class="card">
+            <h3>2. Gastos del Negocio (Mensual)</h3>
+            <label>Alquiler + Servicios ($):</label>
+            <input type="number" id="gasto-fijo" value="1500">
+            <label>Nómina Total (Cocina/Mes):</label>
+            <input type="number" id="nomina" value="2000">
+            <label>Promedio platos vendidos/mes:</label>
+            <input type="number" id="volumen-ventas" value="1000">
+            <hr>
+            <h3>3. Venta e Impuestos</h3>
+            <label>Precio en Menú ($):</label>
+            <input type="number" id="precio-venta" placeholder="Ej: 35.00">
+            <label>% Impuesto al Consumo/IVA:</label>
+            <input type="number" id="impuesto-porcent" value="8">
+        </div>
     </div>
 
-    <div class="section">
-        <h3>3. Estrategia de Precios</h3>
-        <label>Precio de Venta al Público (PVP):</label>
-        <input type="number" id="precioVenta" placeholder="Ej: 25.00" step="0.01">
-        
-        <label>Impuestos / IVA (%):</label>
-        <input type="number" id="impuestos" value="0" step="0.1">
-    </div>
+    <button class="btn btn-calc" onclick="procesarAuditoria()">GENERAR AUDITORÍA DE RENTABILIDAD</button>
 
-    <button onclick="calcularRentabilidad()">VERIFICAR RENTABILIDAD</button>
-
-    <div id="resultado"></div>
+    <div id="resumen-final"></div>
 </div>
 
 <script>
-    function calcularRentabilidad() {
-        // Captura de datos
-        const costoIng = parseFloat(document.getElementById('costoIngredientes').value);
-        const merma = parseFloat(document.getElementById('porcentajeMerma').value) / 100;
-        const labor = parseFloat(document.getElementById('porcentajeLabor').value) / 100;
-        const fijos = parseFloat(document.getElementById('porcentajeFijos').value) / 100;
-        const pvp = parseFloat(document.getElementById('precioVenta').value);
-        const tax = parseFloat(document.getElementById('impuestos').value) / 100;
+    let ingredientes = [];
 
-        if (!costoIng || !pvp) {
-            alert("Por favor, ingresa el costo de ingredientes y el precio de venta.");
-            return;
-        }
+    function agregarIngrediente() {
+        const nombre = document.getElementById('ing-nombre').value;
+        const costoPack = parseFloat(document.getElementById('ing-costo-total').value);
+        const cantPack = parseFloat(document.getElementById('ing-cantidad-total').value);
+        const uso = parseFloat(document.getElementById('ing-uso').value);
 
-        // --- CÁLCULOS TÉCNICOS ---
+        if(!nombre || !costoPack || !cantPack || !uso) return alert("Completa los datos del ingrediente");
+
+        const costoPorUnidad = costoPack / cantPack;
+        const costoEnPlato = costoPorUnidad * uso;
+
+        ingredientes.push({ nombre, costoEnPlato });
+        actualizarTabla();
+        limpiarCampos();
+    }
+
+    function limpiarCampos() {
+        document.getElementById('ing-nombre').value = '';
+        document.getElementById('ing-costo-total').value = '';
+        document.getElementById('ing-cantidad-total').value = '';
+        document.getElementById('ing-uso').value = '';
+    }
+
+    function actualizarTabla() {
+        const tbody = document.querySelector('#tabla-ingredientes tbody');
+        tbody.innerHTML = '';
+        ingredientes.forEach((ing, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${ing.nombre}</td>
+                    <td>$${ing.costoEnPlato.toFixed(2)}</td>
+                    <td>
+                        <button class="btn-del" onclick="eliminarIng(${index})">Eliminar</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function eliminarIng(index) {
+        ingredientes.splice(index, 1);
+        actualizarTabla();
+    }
+
+    function procesarAuditoria() {
+        const pvp = parseFloat(document.getElementById('precio-venta').value);
+        const tax = parseFloat(document.getElementById('impuesto-porcent').value) / 100;
+        const fijos = parseFloat(document.getElementById('gasto-fijo').value);
+        const nomina = parseFloat(document.getElementById('nomina').value);
+        const volumen = parseFloat(document.getElementById('volumen-ventas').value);
+
+        if(!pvp || ingredientes.length === 0) return alert("Faltan datos críticos (Precio o Ingredientes)");
+
+        // 1. Costo Materia Prima
+        const costoMateriaPrima = ingredientes.reduce((sum, ing) => sum + ing.costoEnPlato, 0);
         
-        // 1. Costo de Alimento Real (Ingredientes + Merma)
-        const costoAlimentoReal = costoIng * (1 + merma);
-        
-        // 2. Ingreso Neto (PVP sin impuestos)
+        // 2. Costo Operativo por plato (Prorrateado)
+        const costoOpPorPlato = (fijos + nomina) / volumen;
+
+        // 3. Ingreso Real (Neto de impuestos)
         const ingresoNeto = pvp / (1 + tax);
-        
-        // 3. Costos Operativos (Mano de obra y fijos sobre el ingreso neto)
-        const costoLabor = ingresoNeto * labor;
-        const costoFijos = ingresoNeto * fijos;
-        
-        // 4. Costo Total de Producción
-        const costoTotal = costoAlimentoReal + costoLabor + costoFijos;
-        
-        // 5. Utilidad Neta
-        const utilidad = ingresoNeto - costoTotal;
-        const margenPorcentaje = (utilidad / ingresoNeto) * 100;
-        const foodCostPercent = (costoAlimentoReal / ingresoNeto) * 100;
 
-        // Mostrar Resultados
-        const resDiv = document.getElementById('resultado');
-        resDiv.style.display = "block";
-        
-        let clase = utilidad > 0 ? 'success' : 'danger';
-        let mensaje = utilidad > 0 ? "¡ESTÁS GANANDO DINERO!" : "¡ESTÁS PERDIENDO DINERO!";
+        // 4. RESULTADO FINAL
+        const costoTotalPlato = costoMateriaPrima + costoOpPorPlato;
+        const utilidad = ingresoNeto - costoTotalPlato;
+        const porcentajeGanancia = (utilidad / ingresoNeto) * 100;
 
-        resDiv.className = clase;
-        resDiv.innerHTML = `
-            <h2>${mensaje}</h2>
-            <hr>
-            <p><strong>Ingreso Neto (sin impuestos):</strong> $${ingresoNeto.toFixed(2)}</p>
-            <p><strong>Costo de Alimentos (Food Cost %):</strong> ${foodCostPercent.toFixed(2)}% ${foodCostPercent > 35 ? '⚠️ (Muy alto)' : '✅'}</p>
-            <p><strong>Costo Total Operativo:</strong> $${costoTotal.toFixed(2)}</p>
-            <hr>
-            <h3>Utilidad Neta por Plato: $${utilidad.toFixed(2)}</h3>
-            <p><strong>Margen de Ganancia Real:</strong> ${margenPorcentaje.toFixed(2)}%</p>
-            <small>* Un margen saludable en restaurantes oscila entre el 10% y el 20% tras pagar TODO.</small>
+        const res = document.getElementById('resumen-final');
+        res.style.display = "block";
+        res.className = utilidad > 0 ? "alerta-verde" : "alerta-roja";
+
+        res.innerHTML = `
+            <h2>${utilidad > 0 ? '✓ Plato Rentable' : '✗ Plato en Pérdida'}</h2>
+            <div class="grid-main">
+                <div>
+                    <p><strong>Costo Ingredientes:</strong> $${costoMateriaPrima.toFixed(2)}</p>
+                    <p><strong>Costo Operativo (Luz, Renta, Chef):</strong> $${costoOpPorPlato.toFixed(2)}</p>
+                    <p><strong>Costo TOTAL de producir este plato:</strong> $${costoTotalPlato.toFixed(2)}</p>
+                </div>
+                <div>
+                    <p><strong>Precio Venta (Neto):</strong> $${ingresoNeto.toFixed(2)}</p>
+                    <p><strong>UTILIDAD POR PLATO:</strong> $${utilidad.toFixed(2)}</p>
+                    <p><strong>MARGEN REAL:</strong> ${porcentajeGanancia.toFixed(2)}%</p>
+                </div>
+            </div>
+            <p style="text-align:center; margin-top:15px; font-weight:bold;">
+                ${utilidad < 0 ? 'Sugerencia: Sube el precio o reduce porciones de los ingredientes más caros.' : 'Sugerencia: Plato optimizado para el volumen de ventas actual.'}
+            </p>
         `;
     }
 </script>
